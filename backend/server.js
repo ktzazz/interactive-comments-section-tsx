@@ -38,6 +38,41 @@ app.get("/api/comments", (req, res) => {
   });
 });
 
+// route to create a new comment
+app.post("/api/comments", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+  const newComment = req.body; // req.body contains the new comment from the user
+
+  // read the existing file so we don't overwrite anything
+  fs.readFile(dataPath, "utf8", (err, data) => {
+    if (err) {
+      console.error("Error loading the comment:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    // assign its own ID to the comment
+    newComment.id = Date.now();
+    newComment.createdAt = "Just now";
+    newComment.replies = [];
+
+    // add the new comment on the existing data
+    currentData.comments.push(newComment);
+
+    // save the new data in the main database
+    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error saving the comment:", writeErr);
+        return res.status(500).json({ error: "Could not save the comment" });
+      }
+
+      // send the new comment back to the user
+      res.status(201).json(newComment);
+    });
+  });
+});
+
 // server launch
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
