@@ -2,13 +2,13 @@ POST http://localhost:5000/api/comments
 Content-Type: application/json
 
 {
-  "content": "ADDED COMMENT WITH REST CLIENT",
+  "content": "Probando de nuevo",
   "score": 0,
   "user": {
-    "image": { 
-      "png": "./images/avatars/image-juliusomo.png",
-      "webp": "./images/avatars/image-juliusomo.webp"
-    },
     "username": "juliusomo"
   }
 }
+
+###
+
+DELETE http://localhost:5000/api/comments/4

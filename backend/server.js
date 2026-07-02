@@ -73,6 +73,45 @@ app.post("/api/comments", (req, res) => {
   });
 });
 
+// route to delete a comment
+// :id means "a variable number will appear here, receive it and save it"
+app.delete("/api/comments/:id", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+  const commentId = req.params.id; // req.params.id contains the id of the comment to delete
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading the comment:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    // filter the array so we stay with the ones that WON'T be erased
+    // the IDs in json are numbers and the URL sends them as text so we have to use Number()
+    const initialCount = currentData.comments.length;
+    currentData.comments = currentData.comments.filter(
+      (comment) => comment.id !== Number(commentId),
+    );
+
+    // if the comment isn't found the list will have the same length as before
+    if (currentData.comments.length === initialCount) {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+
+    // save the new list in the file
+    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error writing the not deleted comments:", writeErr);
+        return res.status(500).json({ error: "Could not update data base" });
+      }
+
+      // send a success message (Status 200)
+      res.json({ success: true, message: "Comment deleted successfully" });
+    });
+  });
+});
+
 // server launch
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
