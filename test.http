@@ -2,7 +2,7 @@ POST http://localhost:5000/api/comments
 Content-Type: application/json
 
 {
-  "content": "Probando de nuevo",
+  "content": "Testing post function",
   "score": 0,
   "user": {
     "username": "juliusomo"
@@ -11,4 +11,13 @@ Content-Type: application/json
 
 ###
 
-DELETE http://localhost:5000/api/comments/4
+DELETE http://localhost:5000/api/comments/1783034726104
+
+###
+
+PUT http://localhost:5000/api/comments/1
+Content-Type: application/json
+
+{
+  "content": "Impressive! Though it seems the drag feature could be improved. But overall it looks incredible. You've nailed the design and the responsiveness at various breakpoints works really well."
+}

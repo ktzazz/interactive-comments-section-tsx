@@ -112,6 +112,47 @@ app.delete("/api/comments/:id", (req, res) => {
   });
 });
 
+// route to update a comment's content
+// :id tells Express which specific comment we want to edit
+app.put("/api/comments/:id", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+  const commentId = req.params.id;
+  const { content } = req.body; // we get the new text from the frontend
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading data:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    // find the comment inside the array using its ID
+    const commentToUpdate = currentData.comments.find(
+      (comment) => comment.id === Number(commentId),
+    );
+
+    // if the comment doesn't exist, send a 404 error
+    if (!commentToUpdate) {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+
+    // update only the content text
+    commentToUpdate.content = content;
+
+    // save the changes back into the json file
+    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error saving updated comment:", writeErr);
+        return res.status(500).json({ error: "Could not update comment" });
+      }
+
+      // send back the updated comment
+      res.json(commentToUpdate);
+    });
+  });
+});
+
 // server launch
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
