@@ -1,11 +1,12 @@
 {
-  "currentUser": {
-    "image": {
-      "png": "./images/avatars/image-juliusomo.png",
-      "webp": "./images/avatars/image-juliusomo.webp"
-    },
-    "username": "juliusomo"
-  },
+  "users": [
+    {
+      "id": 1783298130787,
+      "username": "jason momoa",
+      "avatar": "frontend/images/avatars/image-default.png"
+    }
+  ],
+  "currentUser": null,
   "comments": [
     {
       "id": 1,

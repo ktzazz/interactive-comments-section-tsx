@@ -1,3 +1,5 @@
+###  new comment test
+
 POST http://localhost:5000/api/comments
 Content-Type: application/json
 
@@ -9,11 +11,11 @@ Content-Type: application/json
   }
 }
 
-###
+### delete comment
 
 DELETE http://localhost:5000/api/comments/1783034726104
 
-###
+### edit comment test
 
 PUT http://localhost:5000/api/comments/1
 Content-Type: application/json
@@ -21,3 +23,26 @@ Content-Type: application/json
 {
   "content": "Impressive! Though it seems the drag feature could be improved. But overall it looks incredible. You've nailed the design and the responsiveness at various breakpoints works really well."
 }
+
+### new user register test
+
+POST http://localhost:5000/api/users/register
+Content-Type: application/json
+
+{
+  "username": "jason momoa",
+  "avatar": "frontend/images/avatars/image-default.png"
+}
+
+### login test
+
+POST http://localhost:5000/api/users/login
+Content-Type: application/json
+
+{
+  "username": "jason momoa"
+}
+
+### logout
+
+POST http://localhost:5000/api/users/logout

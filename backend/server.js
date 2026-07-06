@@ -153,6 +153,127 @@ app.put("/api/comments/:id", (req, res) => {
   });
 });
 
+// endpoint to register a new user
+app.post("/api/users/register", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+  const { username, avatar } = req.body; // we get the username and avatar from the frontend
+
+  // check if the username is provided
+  if (!username) {
+    return res.status(400).json({ error: "Username is required" });
+  }
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading data:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    // check that users array exists on json file
+    if (!currentData.users) {
+      currentData.users = [];
+    }
+
+    // check if the username already exists
+    const userExists = currentData.users.some(
+      (user) => user.username.toLowerCase() === username.toLowerCase(),
+    );
+    if (userExists) {
+      return res.status(400).json({ error: "Username already exists" });
+    }
+
+    const newUser = {
+      id: Date.now(), // assign an ID to the new user
+      username: username,
+      avatar: avatar || "frontend/images/avatars/image-default.png", // if no avatar is provided, use the default one
+    };
+
+    // add the new user to the users array
+    currentData.users.push(newUser);
+
+    // rewrite the json file with the new data
+    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error saving new user:", writeErr);
+        return res.status(500).json({ error: "Could not save new user" });
+      }
+
+      //  user created successfully. Send back the new user
+      res.status(201).json(newUser);
+    });
+  });
+});
+
+// endpoint to login a user
+app.post("/api/users/login", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+  const { username } = req.body; // we get the username from the frontend
+
+  if (!username) {
+    return res.status(400).json({ error: "Username is required" });
+  }
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading data:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    // check if the username already exists on our global list
+    const foundUser = currentData.users.find(
+      (user) => user.username.toLowerCase() === username.toLowerCase(),
+    );
+
+    if (!foundUser) {
+      return res.status(404).json({ error: "User not found. Please register first" });
+    }
+
+    // reeplace the "null" on currentUser for the real user
+    currentData.currentUser = foundUser;
+
+    // rewrite the json file with the new data
+    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error saving new user:", writeErr);
+        return res.status(500).json({ error: "Could not login user" });
+      }
+
+      //  user logged successfully. Send back logged user
+      res.status(200).json({ message: "User logged in successfully", user: foundUser });
+    });
+  });
+});
+
+// endpoint to logout a user
+app.post("/api/users/logout", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading data:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    // reeplace the "null" on currentUser for null
+    currentData.currentUser = null;
+
+    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error saving new user:", writeErr);
+        return res.status(500).json({ error: "Could not logout user" });
+      }
+
+      res.status(200).json({ message: "User logged out successfully. Goodbye!" });
+    });
+  });
+});
+
 // server launch
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
