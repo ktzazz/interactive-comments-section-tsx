@@ -1,21 +1,28 @@
 const express = require("express");
+const fs = require("node:fs");
+const path = require("node:path");
+const multer = require("multer"); // to upload files from user device
+
+// security
 const cors = require("cors");
 require("dotenv").config();
 
+// --watch
 const app = express();
+//config. to save the imgs in the "uploads" folder
+const upload = multer({ dest: "uploads/" });
+const API_url = import.meta.env.VITE_API_URL;
 const PORT = process.env.PORT || 5000;
 
 // Middlewares
-app.use(cors());
+app.use(cors()); // verifies if the order comes from an allowed domain
 app.use(express.json()); // allows the server to understand json
+app.use("/uploads", express.static(path.join(__dirname, "uploads"))); // the first parameter is how the web will ask for the file and the second is where the file is physically located on the server
 
 // route for server check
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "Server is up and running" });
 });
-
-const fs = require("fs");
-const path = require("path");
 
 // route to get all the comments
 app.get("/api/comments", (req, res) => {
@@ -28,7 +35,7 @@ app.get("/api/comments", (req, res) => {
     if (err) {
       // if something went wrong throw a 500 error means something crash in the server
       console.error("Error reading data file:", err);
-      res.status(500).json({ error: "Could not load data" });
+      return res.status(500).json({ error: "Could not load data" });
     }
 
     // when node reads the data.json file it's a big string
@@ -50,6 +57,7 @@ app.post("/api/comments", (req, res) => {
       return res.status(500).json({ error: "Could not load data" });
     }
 
+    // so push() can be used
     const currentData = JSON.parse(data);
 
     // assign its own ID to the comment
@@ -62,6 +70,7 @@ app.post("/api/comments", (req, res) => {
 
     // save the new data in the main database
     fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      // stringfy to make it look pretty on the file
       if (writeErr) {
         console.error("Error saving the comment:", writeErr);
         return res.status(500).json({ error: "Could not save the comment" });
@@ -154,9 +163,11 @@ app.put("/api/comments/:id", (req, res) => {
 });
 
 // endpoint to register a new user
-app.post("/api/users/register", (req, res) => {
+// upload.single("avatar")  as middleware
+// we have to use "avatar" now on the frontend so it can connect
+app.post("/api/users/register", upload.single("avatar"), (req, res) => {
   const dataPath = path.join(__dirname, "data.json");
-  const { username, avatar } = req.body; // we get the username and avatar from the frontend
+  const { username } = req.body; // we get the username from the frontend. Destructuring req.body.username
 
   // check if the username is provided
   if (!username) {
@@ -184,10 +195,16 @@ app.post("/api/users/register", (req, res) => {
       return res.status(400).json({ error: "Username already exists" });
     }
 
+    //if the user upload a picture, Multer'll save it on req.file
+    //if exists, the temporal route will be used (req.file.path), if not, the default.
+    const avatarPath = req.file
+      ? `${API_url}${req.file.path}`.replace(/\\/g, "/")
+      : "./images/avatars/image-default.png";
+
     const newUser = {
       id: Date.now(), // assign an ID to the new user
       username: username,
-      avatar: avatar || "frontend/images/avatars/image-default.png", // if no avatar is provided, use the default one
+      avatar: avatarPath,
     };
 
     // add the new user to the users array
@@ -203,6 +220,23 @@ app.post("/api/users/register", (req, res) => {
       //  user created successfully. Send back the new user
       res.status(201).json(newUser);
     });
+  });
+});
+
+// endpoint to get the current user
+app.get("/api/users/current", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading data:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    // send the current user whether is the user name or null
+    res.status(200).json({ user: currentData.currentUser });
   });
 });
 

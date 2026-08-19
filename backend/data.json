@@ -3,10 +3,24 @@
     {
       "id": 1783298130787,
       "username": "jason momoa",
-      "avatar": "frontend/images/avatars/image-default.png"
+      "avatar": "./images/avatars/image-default.png"
+    },
+    {
+      "id": 1784862220204,
+      "username": "peter p",
+      "avatar": "./images/avatars/image-default.png"
+    },
+    {
+      "id": 1784949721389,
+      "username": "kAIO",
+      "avatar": "http://localhost:5000/uploads/b758dc3dd2e3e3a8a368eab0198c02a2"
     }
   ],
-  "currentUser": null,
+  "currentUser": {
+    "id": 1784949721389,
+    "username": "kAIO",
+    "avatar": "http://localhost:5000/uploads/b758dc3dd2e3e3a8a368eab0198c02a2"
+  },
   "comments": [
     {
       "id": 1,

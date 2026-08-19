@@ -30,8 +30,8 @@ POST http://localhost:5000/api/users/register
 Content-Type: application/json
 
 {
-  "username": "jason momoa",
-  "avatar": "frontend/images/avatars/image-default.png"
+  "username": "peter p",
+  "avatar": "./images/avatars/image-default.png"
 }
 
 ### login test
@@ -46,3 +46,7 @@ Content-Type: application/json
 ### logout
 
 POST http://localhost:5000/api/users/logout
+
+### current user
+
+GET http://localhost:5000/api/users/current
