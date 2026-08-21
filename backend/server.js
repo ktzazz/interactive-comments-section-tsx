@@ -11,7 +11,6 @@ require("dotenv").config();
 const app = express();
 //config. to save the imgs in the "uploads" folder
 const upload = multer({ dest: "uploads/" });
-const API_url = import.meta.env.VITE_API_URL;
 const PORT = process.env.PORT || 5000;
 
 // Middlewares
@@ -198,8 +197,8 @@ app.post("/api/users/register", upload.single("avatar"), (req, res) => {
     //if the user upload a picture, Multer'll save it on req.file
     //if exists, the temporal route will be used (req.file.path), if not, the default.
     const avatarPath = req.file
-      ? `${API_url}${req.file.path}`.replace(/\\/g, "/")
-      : "./images/avatars/image-default.png";
+      ? `/${req.file.path}`.replace(/\\/g, "/")
+      : "/images/avatars/image-default.png";
 
     const newUser = {
       id: Date.now(), // assign an ID to the new user

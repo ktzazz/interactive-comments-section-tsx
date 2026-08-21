@@ -30,7 +30,7 @@ export const UserProvider = ({ children }) => {
   }, []); // runs only once when the page first loads
 
   // register a new user function
-  const register = async (username, avatarFile) => {
+  const registerUser = async (username, avatarFile) => {
     try {
       // empty box to save the user files
       const formData = new FormData();
@@ -100,7 +100,7 @@ export const UserProvider = ({ children }) => {
   };
 
   return (
-    <UserContext.Provider value={{ user, loading, register, login, logout }}>
+    <UserContext.Provider value={{ user, loading, registerUser, login, logout }}>
       {children}
     </UserContext.Provider>
   );
