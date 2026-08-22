@@ -30,12 +30,13 @@ export const UserProvider = ({ children }) => {
   }, []); // runs only once when the page first loads
 
   // register a new user function
-  const registerUser = async (username, avatarFile) => {
+  const registerUser = async (username, password, avatarFile) => {
     try {
       // empty box to save the user files
       const formData = new FormData();
       // get the info from the "name = username" of the form input and asign it
       formData.append("username", username);
+      formData.append("password", password);
 
       // if the user selected a file from their pc, we add it to the box
       // We MUST use "avatar" as the key name in FormData on the frontend
@@ -67,13 +68,13 @@ export const UserProvider = ({ children }) => {
   };
 
   // login a user function
-  const login = async (username) => {
+  const login = async (username, password) => {
     try {
       const response = await fetch(`${API_url}/api/users/login`, {
         method: "POST",
         // because we´re using stringfy
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify({ username, password }),
       });
 
       const data = await response.json();

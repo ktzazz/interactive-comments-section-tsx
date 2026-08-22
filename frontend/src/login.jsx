@@ -4,13 +4,14 @@ import { useForm } from "react-hook-form";
 
 export const LogIn = () => {
   const { user, login, logout, registerUser } = useContext(UserContext);
-  const [accountForm, setAccountForm] = useState("");
+  const [accountForm, setAccountForm] = useState("null");
 
   //hook for log in
   const {
     register: registerLogin,
     handleSubmit: handleSubmitLogin,
     formState: { errors: errorsLogin },
+    reset: resetLogin,
   } = useForm();
 
   //hook for register
@@ -18,23 +19,31 @@ export const LogIn = () => {
     register: registerSignUp,
     handleSubmit: handleSubmitSignUp,
     formState: { errors: errorsSignUp },
+    reset: resetSignUp,
   } = useForm();
 
   const handleRegisterSubmit = async (data) => {
     // on react-form-hook, images come in data.avatar[0]
     const file = data.avatar ? data.avatar[0] : null;
-    const result = await registerUser(data.username, file);
+    const result = await registerUser(data.username, data.password, file);
 
     if (!result.success) {
-      alert(result.errors || "There was an error signing up");
+      alert(result.error || "There was an error signing up");
     }
   };
 
   const handleLoginSubmit = async (data) => {
-    const result = await login(data.username);
+    const result = await login(data.username, data.password);
     if (!result.success) {
-      alert(result.errors);
+      alert(result.error);
     }
+  };
+
+  const handleLogOut = () => {
+    logout();
+    resetLogin();
+    resetSignUp();
+    setAccountForm("null");
   };
 
   return (
@@ -54,9 +63,8 @@ export const LogIn = () => {
               alt={`${user.username}'s profile picture`}
             />
           </div>
-          {console.log(user.avatar)}
           <div>
-            <button onClick={logout}>Log Out</button>
+            <button onClick={handleLogOut}>Log Out</button>
           </div>
         </>
       ) : (
@@ -71,6 +79,7 @@ export const LogIn = () => {
             </button>{" "}
             to join the conversation{" "}
           </p>
+
           {accountForm === "null" ? (
             <div></div>
           ) : (
@@ -85,6 +94,14 @@ export const LogIn = () => {
                     })}
                   />
                   {errorsLogin.username && <p>{errorsLogin.username.message}</p>}
+                  <input
+                    type='password'
+                    placeholder='Password'
+                    {...registerLogin("password", {
+                      required: "Password is required",
+                    })}
+                  />
+                  {errorsLogin.password && <p>{errorsLogin.password.message}</p>}{" "}
                   <button type='submit'>Log In</button>
                 </form>
               )}
@@ -98,6 +115,15 @@ export const LogIn = () => {
                     })}
                   />
                   {errorsSignUp.username && <p>{errorsSignUp.username.message}</p>}
+
+                  <input
+                    type='password'
+                    placeholder='Password'
+                    {...registerSignUp("password", {
+                      required: "Password is required",
+                    })}
+                  />
+                  {errorsSignUp.password && <p>{errorsSignUp.password.message}</p>}
 
                   <label>Choose profile picture</label>
                   <input type='file' accept='image/*' {...registerSignUp("avatar")} />

@@ -1,3 +1,5 @@
+const bcrypt = require("bcryptjs"); // for the user's password
+
 const express = require("express");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -164,14 +166,17 @@ app.put("/api/comments/:id", (req, res) => {
 // endpoint to register a new user
 // upload.single("avatar")  as middleware
 // we have to use "avatar" now on the frontend so it can connect
-app.post("/api/users/register", upload.single("avatar"), (req, res) => {
+// async is because the "bcrypt.hash" for the password is asynchronous we don't want the page to freeze while is loading
+app.post("/api/users/register", upload.single("avatar"), async (req, res) => {
   const dataPath = path.join(__dirname, "data.json");
-  const { username } = req.body; // we get the username from the frontend. Destructuring req.body.username
+  const { username, password } = req.body; // we get the username and password from the frontend. Destructuring req.body.username
 
   // check if the username is provided
-  if (!username) {
-    return res.status(400).json({ error: "Username is required" });
+  if (!username || !password) {
+    return res.status(400).json({ error: "Username and password is required" });
   }
+
+  const hashedPassword = await bcrypt.hash(password, 10); //security lvl 10
 
   fs.readFile(dataPath, "utf-8", (err, data) => {
     if (err) {
@@ -203,6 +208,7 @@ app.post("/api/users/register", upload.single("avatar"), (req, res) => {
     const newUser = {
       id: Date.now(), // assign an ID to the new user
       username: username,
+      password: hashedPassword, //save the encrypted password
       avatar: avatarPath,
     };
 
@@ -240,44 +246,59 @@ app.get("/api/users/current", (req, res) => {
 });
 
 // endpoint to login a user
-app.post("/api/users/login", (req, res) => {
+app.post("/api/users/login", async (req, res) => {
   const dataPath = path.join(__dirname, "data.json");
-  const { username } = req.body; // we get the username from the frontend
+  const { username, password } = req.body; // we get the username from the frontend
 
-  if (!username) {
-    return res.status(400).json({ error: "Username is required" });
+  if (!username || !password) {
+    return res.status(400).json({ error: "Username and password are required" });
   }
 
-  fs.readFile(dataPath, "utf-8", (err, data) => {
+  fs.readFile(dataPath, "utf-8", async (err, data) => {
     if (err) {
       console.error("Error loading data:", err);
       return res.status(500).json({ error: "Could not load data" });
     }
 
-    const currentData = JSON.parse(data);
+    try {
+      const currentData = JSON.parse(data);
 
-    // check if the username already exists on our global list
-    const foundUser = currentData.users.find(
-      (user) => user.username.toLowerCase() === username.toLowerCase(),
-    );
+      // check if the username already exists on our global list
+      const foundUser = currentData.users.find(
+        (user) => user.username.toLowerCase() === username.toLowerCase(),
+      );
 
-    if (!foundUser) {
-      return res.status(404).json({ error: "User not found. Please register first" });
-    }
-
-    // reeplace the "null" on currentUser for the real user
-    currentData.currentUser = foundUser;
-
-    // rewrite the json file with the new data
-    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
-      if (writeErr) {
-        console.error("Error saving new user:", writeErr);
-        return res.status(500).json({ error: "Could not login user" });
+      if (!foundUser) {
+        return res.status(404).json({ error: "User not found. Invalid credential" });
       }
 
-      //  user logged successfully. Send back logged user
-      res.status(200).json({ message: "User logged in successfully", user: foundUser });
-    });
+      const isMatch = await bcrypt.compare(password, foundUser.password);
+      if (!isMatch) {
+        return res.status(400).json({ error: "Invalid password" });
+      }
+
+      const userResponse = {
+        id: foundUser.id,
+        username: foundUser.username,
+        avatar: foundUser.avatar,
+      };
+
+      // reeplace the "null" on currentUser for the real user
+      currentData.currentUser = userResponse;
+
+      // rewrite the json file with the new data
+      fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+        if (writeErr) {
+          console.error("Error saving new user:", writeErr);
+          return res.status(500).json({ error: "Could not login user" });
+        }
+
+        //  user logged successfully. Send back logged user
+        res.status(200).json({ message: "User logged in successfully", user: userResponse });
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Error veryfing password" });
+    }
   });
 });
 
