@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 export const LogIn = () => {
   const { user, login, logout, registerUser } = useContext(UserContext);
   const [accountForm, setAccountForm] = useState("null");
+  const [authError, setAuthError] = useState(""); //authentication error
 
   //hook for log in
   const {
@@ -26,16 +27,19 @@ export const LogIn = () => {
     // on react-form-hook, images come in data.avatar[0]
     const file = data.avatar ? data.avatar[0] : null;
     const result = await registerUser(data.username, data.password, file);
+    setAuthError("");
 
     if (!result.success) {
-      alert(result.error || "There was an error signing up");
+      setAuthError(result.error || "There was an error signing up");
     }
   };
 
   const handleLoginSubmit = async (data) => {
     const result = await login(data.username, data.password);
+    setAuthError("");
+
     if (!result.success) {
-      alert(result.error);
+      setAuthError(result.error || "Invalid credentials");
     }
   };
 
@@ -44,6 +48,7 @@ export const LogIn = () => {
     resetLogin();
     resetSignUp();
     setAccountForm("null");
+    setAuthError("");
   };
 
   return (
@@ -70,11 +75,11 @@ export const LogIn = () => {
       ) : (
         <div>
           <p>
-            <button type='button' onClick={() => setAccountForm("LogIn")}>
+            <button type='button' onClick={() => (setAccountForm("LogIn"), resetSignUp())}>
               Log In
             </button>{" "}
             or
-            <button type='button' onClick={() => setAccountForm("SignUp")}>
+            <button type='button' onClick={() => (setAccountForm("SignUp"), resetLogin())}>
               Sign Up
             </button>{" "}
             to join the conversation{" "}
@@ -102,6 +107,7 @@ export const LogIn = () => {
                     })}
                   />
                   {errorsLogin.password && <p>{errorsLogin.password.message}</p>}{" "}
+                  {authError && <p>{authError}</p>}
                   <button type='submit'>Log In</button>
                 </form>
               )}

@@ -1,5 +1,12 @@
 {
-  "users": [],
+  "users": [
+    {
+      "id": 1787366163918,
+      "username": "jo",
+      "password": "$2b$10$XiTUJ1oGQsNJBRErUuAKO.X78X/ZjrXQtpWoUzpvnvco6q/nYCNHm",
+      "avatar": "/images/avatars/image-default.png"
+    }
+  ],
   "currentUser": null,
   "comments": [
     {
