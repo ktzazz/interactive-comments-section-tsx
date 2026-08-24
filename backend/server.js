@@ -49,7 +49,7 @@ app.get("/api/comments", (req, res) => {
 // route to create a new comment
 app.post("/api/comments", (req, res) => {
   const dataPath = path.join(__dirname, "data.json");
-  const newComment = req.body; // req.body contains the new comment from the user
+  const { content, username, avatar } = req.body; // req.body contains the new comment from the user
 
   // read the existing file so we don't overwrite anything
   fs.readFile(dataPath, "utf8", (err, data) => {
@@ -61,10 +61,17 @@ app.post("/api/comments", (req, res) => {
     // so push() can be used
     const currentData = JSON.parse(data);
 
-    // assign its own ID to the comment
-    newComment.id = Date.now();
-    newComment.createdAt = "Just now";
-    newComment.replies = [];
+    const newComment = {
+      // assign its own ID to the comment
+      id: Date.now().toString(),
+      content,
+      createdAt: new Date().toISOString(),
+      score: 0, //counter on 0
+      votedBy: {}, //object for registration of votes
+      username: username,
+      avatar: avatar || "/images/avatars/image-default.png",
+      replies: [],
+    };
 
     // add the new comment on the existing data
     currentData.comments.push(newComment);
@@ -159,6 +166,83 @@ app.put("/api/comments/:id", (req, res) => {
 
       // send back the updated comment
       res.json(commentToUpdate);
+    });
+  });
+});
+
+//vote for comments
+app.post("/api/comments/:id/vote", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+  const { id } = req.params;
+  const { username, voteType } = req.body; //voteType: up or down. The username is so the user won't repeat votes
+
+  // username : null or undefined = error
+  // if voteType is NOT "up" or "down" = error
+  if (!username || !["up", "down"].includes(voteType)) {
+    // avoids to save anonymous votes or invalid values on "score" and "votedBy"
+    return res.status(400).json({ error: "Invalid payload" }); //voteType is a string that's gonna save "up" or "down" and then interact with the logic of the score part
+  }
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading data:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const voteData = JSON.parse(data);
+
+    //look for the comment with the id on main comments
+    let comment = voteData.comments.find((comm) => comm.id === id);
+
+    if (!comment) {
+      //if there are nesting comments (replies)
+      for (const comm of voteData.comments) {
+        // comm = temp. box that's gonna change it's value (comment) on every lap
+        if (comm.replies) {
+          // voteData.comments is the full array of comments so we enter on the replies section
+          const reply = comm.replies.find((rep) => rep.id === id);
+          if (reply) {
+            comment = reply;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!comment) {
+      //if the comment was deleted
+      return res.status(404).json({ error: "Comment not found" });
+    }
+
+    const previousVote = comment.votedBy[username]; //up, down or undefined
+
+    //points logic
+    if (previousVote === voteType) {
+      //press the same button = cancel the vote. VoteType = "up" ? no then "down" was pressed
+      comment.score += voteType === "up" ? -1 : 1;
+      delete comment.votedBy[username];
+    } else if (!previousVote) {
+      //first vote of the user so the username wasn't on the comment list, so the value is undefined = false
+      comment.score += voteType === "up" ? 1 : -1;
+      comment.votedBy[username] = voteType;
+    } else {
+      //previousVote !== voteType
+      //changes from up to down or vice versa
+      comment.score += voteType === "up" ? 2 : -2;
+      comment.votedBy[username] = voteType;
+    }
+
+    fs.writeFile(dataPath, JSON.stringify(voteData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error saving the vote:", writeErr);
+        return res.status(500).json({ error: "Could not save the vote" });
+      }
+
+      return res.json({
+        success: true,
+        score: comment.score,
+        userVote: comment.votedBy[username] || null,
+      });
     });
   });
 });

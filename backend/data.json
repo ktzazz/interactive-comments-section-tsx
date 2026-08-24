@@ -5,6 +5,12 @@
       "username": "jo",
       "password": "$2b$10$XiTUJ1oGQsNJBRErUuAKO.X78X/ZjrXQtpWoUzpvnvco6q/nYCNHm",
       "avatar": "/images/avatars/image-default.png"
+    },
+    {
+      "id": 1787369430766,
+      "username": "ktzaz",
+      "password": "$2b$10$kNWsKQjyu/FxY004eqt6yOkiUMOPLu7VtRjS85jXqHmOXGHE44htm",
+      "avatar": "/images/avatars/image-default.png"
     }
   ],
   "currentUser": null,
@@ -65,6 +71,15 @@
           }
         }
       ]
+    },
+    {
+      "id": "1787370354533",
+      "createdAt": "2026-08-22T03:45:54.533Z",
+      "score": 0,
+      "votedBy": {},
+      "username": "fin",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
     }
   ]
 }
