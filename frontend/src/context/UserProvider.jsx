@@ -6,6 +6,7 @@ const API_url = import.meta.env.VITE_API_URL;
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [comments, setComments] = useState([]);
 
   // when the app loads for the first time, we ask to backend if someone´s logged in
   useEffect(() => {
@@ -28,6 +29,19 @@ export const UserProvider = ({ children }) => {
 
     checkSession();
   }, []); // runs only once when the page first loads
+
+  useEffect(() => {
+    const readComments = async () => {
+      try {
+        const response = await fetch(`${API_url}/api/comments`);
+        const data = await response.json();
+        setComments(data.comments || data);
+      } catch (error) {
+        console.error("Error getting comments", error);
+      }
+    };
+    readComments();
+  }, []);
 
   // register a new user function
   const registerUser = async (username, password, avatarFile) => {
@@ -100,8 +114,31 @@ export const UserProvider = ({ children }) => {
     }
   };
 
+  //create new comment
+  const newComment = async (content, username, avatar) => {
+    try {
+      const response = await fetch(`${API_url}/api/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, username, avatar }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Error creating comment");
+      }
+
+      const data = await response.json();
+
+      setComments((prevComments) => [...prevComments, data]);
+    } catch (error) {
+      console.error("Error creating comment", error);
+    }
+  };
+
   return (
-    <UserContext.Provider value={{ user, loading, registerUser, login, logout }}>
+    <UserContext.Provider
+      value={{ user, loading, registerUser, login, logout, comments, newComment }}
+    >
       {children}
     </UserContext.Provider>
   );

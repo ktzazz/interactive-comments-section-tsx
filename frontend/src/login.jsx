@@ -3,7 +3,7 @@ import { UserContext } from "./context/UserContext";
 import { useForm } from "react-hook-form";
 
 export const LogIn = () => {
-  const { user, login, logout, registerUser } = useContext(UserContext);
+  const { user, login, logout, registerUser, newComment } = useContext(UserContext);
   const [accountForm, setAccountForm] = useState("null");
   const [authError, setAuthError] = useState(""); //authentication error
 
@@ -22,6 +22,16 @@ export const LogIn = () => {
     formState: { errors: errorsSignUp },
     reset: resetSignUp,
   } = useForm();
+
+  //hook for content
+  const {
+    register: registerComment,
+    handleSubmit: handleSubmitComment,
+    formState: { errors: errorsComment, isValid },
+    reset: resetComment,
+  } = useForm({
+    mode: "onChange", //Validate on real time while the user is typing
+  });
 
   const handleRegisterSubmit = async (data) => {
     // on react-form-hook, images come in data.avatar[0]
@@ -51,14 +61,18 @@ export const LogIn = () => {
     setAuthError("");
   };
 
+  const submitComment = (data) => {
+    //data is what the user wrote
+    //user comes from userContext with the logged user
+    newComment(data.content, user.username, user.avatar);
+    resetComment();
+  };
+
   return (
     <>
       {user ? (
         <>
           <div>
-            <p>
-              Welcome Back <span>{user.username}</span>
-            </p>
             <img
               src={
                 user.avatar.startsWith("/uploads")
@@ -68,6 +82,21 @@ export const LogIn = () => {
               alt={`${user.username}'s profile picture`}
             />
           </div>
+          <form onSubmit={handleSubmitComment(submitComment)}>
+            <div>
+              <input
+                type='text'
+                placeholder='Write new comment...'
+                {...registerComment("content", {
+                  required: true,
+                })}
+              />
+              <button type='submit' disabled={!isValid}>
+                Comment
+              </button>
+            </div>
+            {errorsComment.content && <p>{errorsComment.content.message}</p>}
+          </form>
           <div>
             <button onClick={handleLogOut}>Log Out</button>
           </div>

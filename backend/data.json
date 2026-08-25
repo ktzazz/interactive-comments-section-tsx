@@ -11,6 +11,12 @@
       "username": "ktzaz",
       "password": "$2b$10$kNWsKQjyu/FxY004eqt6yOkiUMOPLu7VtRjS85jXqHmOXGHE44htm",
       "avatar": "/images/avatars/image-default.png"
+    },
+    {
+      "id": 1787634997314,
+      "username": "kAIO",
+      "password": "$2b$10$dng6sXu7wlUZqnT8zsZMi.B3S1p4BIflMuG40lS52s3L4Yu.dnP6m",
+      "avatar": "/images/avatars/image-default.png"
     }
   ],
   "currentUser": null,
@@ -71,15 +77,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "1787370354533",
-      "createdAt": "2026-08-22T03:45:54.533Z",
-      "score": 0,
-      "votedBy": {},
-      "username": "fin",
-      "avatar": "/images/avatars/image-default.png",
-      "replies": []
     }
   ]
 }
