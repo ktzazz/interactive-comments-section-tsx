@@ -1,25 +1,17 @@
 {
   "users": [
     {
-      "id": 1787366163918,
-      "username": "jo",
-      "password": "$2b$10$XiTUJ1oGQsNJBRErUuAKO.X78X/ZjrXQtpWoUzpvnvco6q/nYCNHm",
-      "avatar": "/images/avatars/image-default.png"
-    },
-    {
-      "id": 1787369430766,
+      "id": 1795818133980,
       "username": "ktzaz",
-      "password": "$2b$10$kNWsKQjyu/FxY004eqt6yOkiUMOPLu7VtRjS85jXqHmOXGHE44htm",
-      "avatar": "/images/avatars/image-default.png"
-    },
-    {
-      "id": 1787634997314,
-      "username": "kAIO",
-      "password": "$2b$10$dng6sXu7wlUZqnT8zsZMi.B3S1p4BIflMuG40lS52s3L4Yu.dnP6m",
+      "password": "$2b$10$O7COJY1H1CeuutuRJyhvaOk1SI4CX9IC7T4QW5oWtH2sBwJUsrwVS",
       "avatar": "/images/avatars/image-default.png"
     }
   ],
-  "currentUser": null,
+  "currentUser": {
+    "id": 1795818133980,
+    "username": "ktzaz",
+    "avatar": "/images/avatars/image-default.png"
+  },
   "comments": [
     {
       "id": 1,
@@ -77,6 +69,56 @@
           }
         }
       ]
+    },
+    {
+      "id": "1795818143437",
+      "content": "hola, como van?",
+      "createdAt": "2026-11-27T22:22:23.437Z",
+      "score": 0,
+      "votedBy": {},
+      "username": "ktzaz",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
+    },
+    {
+      "id": "1795821312187",
+      "content": "si",
+      "createdAt": "2026-11-27T23:15:12.187Z",
+      "score": 0,
+      "votedBy": {},
+      "username": "ktzaz",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
+    },
+    {
+      "id": "1795821833820",
+      "content": "yo",
+      "createdAt": "2026-11-27T23:23:53.820Z",
+      "score": 0,
+      "votedBy": {},
+      "username": "ktzaz",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
+    },
+    {
+      "id": "1795831491208",
+      "content": "new",
+      "createdAt": "2026-11-28T02:04:51.208Z",
+      "score": 0,
+      "votedBy": {},
+      "username": "ktzaz",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
+    },
+    {
+      "id": "1795833095596",
+      "content": "new",
+      "createdAt": "2026-11-28T02:31:35.596Z",
+      "score": 0,
+      "votedBy": {},
+      "username": "ktzaz",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
     }
   ]
 }
