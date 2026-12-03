@@ -7,6 +7,7 @@ const multer = require("multer"); // to upload files from user device
 
 // security
 const cors = require("cors");
+const { error } = require("node:console");
 require("dotenv").config();
 
 // --watch
@@ -64,7 +65,7 @@ app.post("/api/comments", (req, res) => {
     const newComment = {
       // assign its own ID to the comment
       id: Date.now().toString(),
-      content,
+      content: content.trim(),
       createdAt: new Date().toISOString(),
       score: 0, //counter on 0
       votedBy: {}, //object for registration of votes
@@ -243,6 +244,59 @@ app.post("/api/comments/:id/vote", (req, res) => {
         score: comment.score,
         userVote: comment.votedBy[username] || null,
       });
+    });
+  });
+});
+
+// endpoint to reply to a comment
+app.post("/api/comments/:id/replies", (req, res) => {
+  const dataPath = path.join(__dirname, "data.json");
+  const { id } = req.params;
+  const { content, username, avatar, replyingTo } = req.body;
+
+  if (!content || !content.trim()) {
+    return res.status(400).json({ error: "Reply is required" });
+  }
+
+  fs.readFile(dataPath, "utf-8", (err, data) => {
+    if (err) {
+      console.error("Error loading the comment:", err);
+      return res.status(500).json({ error: "Could not load data" });
+    }
+
+    const currentData = JSON.parse(data);
+
+    const parentComment = currentData.comments.find((comment) => comment.id === id);
+    if (!parentComment) {
+      return res.status(404).json({ error: "Comment not found" });
+    }
+
+    //in case an old comment don't have replies[]
+    if (!Array.isArray(parentComment.replies)) {
+      parentComment.replies = [];
+    }
+
+    const newReply = {
+      // assign its own ID to the comment
+      id: Date.now().toString(),
+      content: content.trim(),
+      createdAt: new Date().toISOString(),
+      score: 0, //counter on 0
+      votedBy: {}, //object for registration of votes
+      username: username,
+      avatar: avatar || "/images/avatars/image-default.png",
+      replyingTo,
+    };
+
+    parentComment.replies.push(newReply);
+
+    fs.writeFile(dataPath, JSON.stringify(currentData, null, 2), (writeErr) => {
+      if (writeErr) {
+        console.error("Error saving the reply:", writeErr);
+        return res.status(500).json({ error: "Could not save reply" });
+      }
+
+      res.status(201).json({ parentId: parentComment.id, reply: newReply });
     });
   });
 });

@@ -137,7 +137,6 @@ export const UserProvider = ({ children }) => {
 
   const handleVote = async (commentId, voteType) => {
     if (!user) return; //if there's no logged user, it does nothing
-    console.log("Voting on:", { commentId, type: typeof commentId, voteType });
     try {
       const response = await fetch(`${API_url}/api/comments/${commentId}/vote`, {
         method: "POST",
@@ -170,6 +169,35 @@ export const UserProvider = ({ children }) => {
     }
   };
 
+  const addReply = async (parentId, content, replyingTo) => {
+    try {
+      const response = await fetch(`${API_url}/api/comments/${parentId}/replies`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content,
+          replyingTo,
+          username: user?.username,
+          avatar: user?.avatar,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error("Error creating new reply");
+      }
+      const { parentId: updatedParentId, reply } = await response.json();
+
+      setComments((prevComments) =>
+        prevComments.map((comment) =>
+          comment.id === updatedParentId
+            ? { ...comment, replies: [...(comment.replies || []), reply] }
+            : comment,
+        ),
+      );
+    } catch (error) {
+      console.error("Error creating comment", error);
+    }
+  };
+
   return (
     <UserContext.Provider
       value={{
@@ -181,6 +209,7 @@ export const UserProvider = ({ children }) => {
         comments,
         newComment,
         handleVote,
+        addReply,
       }}
     >
       {children}
