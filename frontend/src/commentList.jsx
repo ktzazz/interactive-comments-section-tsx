@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { UserContext } from "./context/UserContext";
+import { CommentInteract } from "./commentInteract";
 
 export const CommentList = () => {
   const { comments = [] } = useContext(UserContext);
@@ -19,6 +20,9 @@ export const CommentList = () => {
     <div>
       {comments.map((comment, index) => (
         <div className='comment__container' key={comment.id ?? index}>
+          <div className='comment__vote__container'>
+            <CommentInteract comment={comment} />
+          </div>
           <div>
             <img
               src={choseAvatar(comment.avatar)}

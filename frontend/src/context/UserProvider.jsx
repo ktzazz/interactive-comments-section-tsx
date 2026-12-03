@@ -135,9 +135,53 @@ export const UserProvider = ({ children }) => {
     }
   };
 
+  const handleVote = async (commentId, voteType) => {
+    if (!user) return; //if there's no logged user, it does nothing
+    console.log("Voting on:", { commentId, type: typeof commentId, voteType });
+    try {
+      const response = await fetch(`${API_url}/api/comments/${commentId}/vote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user.username, voteType }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Voting Error");
+      }
+      const data = await response.json(); //brings {success,score, userVote}
+      //update the voted comment
+      setComments((prevComments) =>
+        prevComments.map((comment) => {
+          if (comment.id === commentId) {
+            return {
+              ...comment,
+              score: data.score,
+              votedBy: {
+                ...comment.votedBy,
+                [user.username]: data.userVote,
+              },
+            };
+          }
+          return comment;
+        }),
+      );
+    } catch (error) {
+      console.error("Error voting for comment", error);
+    }
+  };
+
   return (
     <UserContext.Provider
-      value={{ user, loading, registerUser, login, logout, comments, newComment }}
+      value={{
+        user,
+        loading,
+        registerUser,
+        login,
+        logout,
+        comments,
+        newComment,
+        handleVote,
+      }}
     >
       {children}
     </UserContext.Provider>

@@ -119,6 +119,30 @@
       "username": "ktzaz",
       "avatar": "/images/avatars/image-default.png",
       "replies": []
+    },
+    {
+      "id": "1796258498662",
+      "content": "probando",
+      "createdAt": "2026-12-03T00:41:38.662Z",
+      "score": 1,
+      "votedBy": {
+        "ktzaz": "up"
+      },
+      "username": "ktzaz",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
+    },
+    {
+      "id": "1796259587606",
+      "content": "yo",
+      "createdAt": "2026-12-03T00:59:47.606Z",
+      "score": -1,
+      "votedBy": {
+        "ktzaz": "down"
+      },
+      "username": "ktzaz",
+      "avatar": "/images/avatars/image-default.png",
+      "replies": []
     }
   ]
 }
